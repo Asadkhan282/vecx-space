@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VecX — Orbital Compute Infrastructure</title>
+  <meta name="description" content="VecX builds commodity-hardware orbital data centers for 24/7 solar-powered space compute in sun-synchronous low Earth orbit." />
+  <style>
+    :root {
+      --bg: #05070b;
+      --bg-elev: #0b0f17;
+      --bg-card: rgba(13, 18, 28, 0.72);
+      --border: rgba(226, 232, 240, 0.11);
+      --border-strong: rgba(226, 232, 240, 0.22);
+      --text: #f4f7fb;
+      --muted: #9aa6b8;
+      --subtle: #647287;
+      --accent: #dbeafe;
+      --accent-blue: #60a5fa;
+      --accent-glow: rgba(96, 165, 250, 0.18);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 420px at 78% -4%, rgba(96, 165, 250, 0.12), transparent 65%),
+        radial-gradient(700px 360px at 14% 18%, rgba(148, 163, 184, 0.06), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 7, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: var(--text);
+      color: #05070b;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-cta:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 12px 24px 18px;
+      background: rgba(5, 7, 11, 0.96);
+    }
+
+    .mobile-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-menu a {
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 4px 0;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 88px 0 76px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(96, 165, 250, 0.08);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue);
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .hero-lead {
+      font-size: clamp(1rem, 1.5vw, 1.16rem);
+      color: var(--muted);
+      max-width: 580px;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 38px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #05070b;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: #e2e8f0;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(226, 232, 240, 0.36);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    /* Orbital diagram panel */
+    .orbital-visual {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 68% 35%, rgba(96, 165, 250, 0.14), rgba(11, 15, 23, 0.94) 68%);
+      padding: 20px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .orbital-visual svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .visual-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--subtle);
+      letter-spacing: 0.06em;
+    }
+
+    /* Sections */
+    section {
+      padding: 78px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-blue);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .section-lead {
+      color: var(--muted);
+      max-width: 660px;
+      font-size: 1rem;
+      margin-bottom: 36px;
+    }
+
+    /* Comparison cards */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card.highlight {
+      background: linear-gradient(180deg, rgba(96, 165, 250, 0.08) 0%, rgba(13, 18, 28, 0.88) 100%);
+      border-color: rgba(96, 165, 250, 0.3);
+    }
+
+    .card-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 8px;
+    }
+
+    .card.highlight .card-kicker {
+      color: var(--accent-blue);
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.06);
+    }
+
+    .spec-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .spec-key {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Engineering pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .pillar-num {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent-blue);
+      margin-bottom: 14px;
+    }
+
+    .pillar p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-top: 8px;
+    }
+
+    /* Interactive Physics Sandbox */
+    .calc-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .control-group {
+      margin-bottom: 22px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 12px;
+    }
+
+    .control-label {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .control-readout {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .control-hint {
+      font-size: 0.8rem;
+      color: var(--subtle);
+      margin-top: 5px;
+    }
+
+    .outputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-content: start;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .metric-box.wide {
+      grid-column: span 2;
+    }
+
+    .metric-title {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+      margin-bottom: 6px;
+    }
+
+    .metric-num {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .metric-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .regime-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(96, 165, 250, 0.12);
+      color: var(--accent);
+    }
+
+    /* Roadmap */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .phase-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .phase-tag.active {
+      background: rgba(96, 165, 250, 0.12);
+      border-color: rgba(96, 165, 250, 0.32);
+      color: var(--accent);
+    }
+
+    .card .desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+
+    /* Contact */
+    .contact-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      background: linear-gradient(120deg, rgba(96, 165, 250, 0.08), rgba(11, 15, 23, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 36px;
+    }
+
+    .contact-box p {
+      color: var(--muted);
+      max-width: 560px;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111827;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      padding: 30px 0 42px;
+      color: var(--subtle);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footnote {
+      font-size: 0.78rem;
+      color: var(--subtle);
+      margin-top: 16px;
+      max-width: 780px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .compare-grid,
+      .pillars-grid,
+      .calc-panel,
+      .roadmap {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 58px 0 54px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hero-stats,
+      .outputs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-box.wide {
+        grid-column: span 1;
+      }
+
+      .contact-box {
+        padding: 26px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a href="#top" class="brand" aria-label="VecX Home">
+          <svg width="26" height="22" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M2 6H14L27 33L47 2H60L28 52L2 6Z" fill="#F4F7FB"/>
+            <path d="M23 6H33L38 16L31 27L23 6Z" fill="#F4F7FB"/>
+            <path d="M44 33L55 50H43L37 41L44 33Z" fill="#F4F7FB"/>
+          </svg>
+          <span>VecX</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#thesis">Thesis</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#physics">Physics Model</a>
+          <a href="#roadmap">Roadmap</a>
+        </nav>
+
+        <div style="display:flex;align-items:center;gap:10px;">
+          <a href="#contact" class="nav-cta">Connect</a>
+          <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+        </div>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#thesis">Thesis</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#physics">Physics Model</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#contact">Connect</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              Orbital Compute Infrastructure
+            </div>
+            <h1>Data centers belong in orbit.</h1>
+            <p class="hero-lead">
+              VecX builds modular, commodity-hardware orbital data centers for sun-synchronous low Earth orbit—turning abundant launch capacity into 24/7 solar-powered compute with passive radiative cooling.
+            </p>
+            <div class="hero-actions">
+              <a href="#physics" class="btn-primary">Explore Physics Model</a>
+              <a href="#contact" class="btn-secondary">Collaborate With VecX</a>
+            </div>
+            <div class="hero-stats">
+              <div>
+                <div class="stat-label">Orbit Target</div>
+                <div class="stat-value">Sun-Synchronous LEO</div>
+              </div>
+              <div>
+                <div class="stat-label">Power Source</div>
+                <div class="stat-value">Continuous Solar</div>
+              </div>
+              <div>
+                <div class="stat-label">Cooling Mode</div>
+                <div class="stat-value">Passive IR Radiators</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="orbital-visual" aria-label="Schematic of orbital compute node above Earth terminator">
+            <svg viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VecX Orbital Node Concept">
+              <defs>
+                <radialGradient id="earthGlow" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="68%" stop-color="#05070b"/>
+                  <stop offset="92%" stop-color="#1d4ed8" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="rim" x1="120" y1="220" x2="380" y2="330" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#93c5fd" stop-opacity="0.9"/>
+                  <stop offset="1" stop-color="#1e3a8a" stop-opacity="0.1"/>
+                </linearGradient>
+              </defs>
+              <!-- Subtle star dots -->
+              <circle cx="52" cy="48" r="1.2" fill="#94a3b8" opacity="0.6"/>
+              <circle cx="118" cy="96" r="0.9" fill="#e2e8f0" opacity="0.5"/>
+              <circle cx="388" cy="64" r="1.3" fill="#e2e8f0" opacity="0.65"/>
+              <circle cx="342" cy="138" r="1" fill="#94a3b8" opacity="0.45"/>
+              <circle cx="64" cy="198" r="1" fill="#94a3b8" opacity="0.4"/>
+              <circle cx="412" cy="196" r="1.1" fill="#cbd5e1" opacity="0.5"/>
+
+              <!-- Orbit ellipse -->
+              <ellipse cx="230" cy="212" rx="196" ry="74" transform="rotate(-12 230 212)" stroke="rgba(148,163,184,0.28)" stroke-dasharray="4 6" stroke-width="1.2"/>
+
+              <!-- Earth curvature -->
+              <circle cx="230" cy="435" r="245" fill="url(#earthGlow)"/>
+              <path d="M22 288 C145 206, 315 206, 438 288" stroke="url(#rim)" stroke-width="2.2" fill="none"/>
+
+              <!-- Modular Orbital Compute Node -->
+              <g transform="translate(230 146) rotate(-14)">
+                <!-- Solar wings -->
+                <rect x="-152" y="-12" width="112" height="24" rx="2" fill="#0f172a" stroke="#60a5fa" stroke-opacity="0.7" stroke-width="1.2"/>
+                <line x1="-124" y1="-12" x2="-124" y2="12" stroke="#60a5fa" stroke-opacity="0.35"/>
+                <line x1="-96" y1="-12" x2="-96" y2="12" stroke="#60a5fa" stroke-opacity="0.35"/>
+                <line x1="-68" y1="-12" x2="-68" y2="12" stroke="#60a5fa" stroke-opacity="0.35"/>
+                <line x1="-152" y1="0" x2="-40" y2="0" stroke="#60a5fa" stroke-opacity="0.35"/>
+
+                <rect x="40" y="-12" width="112" height="24" rx="2" fill="#0f172a" stroke="#60a5fa" stroke-opacity="0.7" stroke-width="1.2"/>
+                <line x1="68" y1="-12" x2="68" y2="12" stroke="#60a5fa" stroke-opacity="0.35"/>
+                <line x1="96" y1="-12" x2="96" y2="12" stroke="#60a5fa" stroke-opacity="0.35"/>
+                <line x1="124" y1="-12" x2="124" y2="12" stroke="#60a5fa" stroke-opacity="0.35"/>
+                <line x1="40" y1="0" x2="152" y2="0" stroke="#60a5fa" stroke-opacity="0.35"/>
+
+                <!-- Radiator fins (orthogonal) -->
+                <rect x="-18" y="-68" width="36" height="46" rx="2" fill="#1e293b" stroke="#e2e8f0" stroke-opacity="0.6" stroke-width="1"/>
+                <rect x="-18" y="22" width="36" height="46" rx="2" fill="#1e293b" stroke="#e2e8f0" stroke-opacity="0.6" stroke-width="1"/>
+                <line x1="-6" y1="-68" x2="-6" y2="-22" stroke="#94a3b8" stroke-opacity="0.35"/>
+                <line x1="6" y1="-68" x2="6" y2="-22" stroke="#94a3b8" stroke-opacity="0.35"/>
+                <line x1="-6" y1="22" x2="-6" y2="68" stroke="#94a3b8" stroke-opacity="0.35"/>
+                <line x1="6" y1="22" x2="6" y2="68" stroke="#94a3b8" stroke-opacity="0.35"/>
+
+                <!-- Central compute core -->
+                <rect x="-36" y="-22" width="72" height="44" rx="5" fill="#f4f7fb" fill-opacity="0.92"/>
+                <rect x="-28" y="-14" width="56" height="28" rx="3" fill="#0b0f17"/>
+                <rect x="-18" y="-6" width="12" height="12" rx="1.5" fill="#60a5fa" opacity="0.85"/>
+                <rect x="6" y="-6" width="12" height="12" rx="1.5" fill="#dbeafe" opacity="0.7"/>
+              </g>
+
+              <!-- Labels -->
+              <text x="26" y="34" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1.2">DAWN-DUSK SSO // CONCEPT SCHEMATIC</text>
+              <text x="310" y="328" fill="#647287" font-family="ui-monospace, monospace" font-size="10" letter-spacing="1">TERMINATOR HORIZON</text>
+            </svg>
+            <div class="visual-caption">
+              <span>MODULAR SOLAR + RADIATOR + COMPUTE</span>
+              <span>NODE // REV 0.1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="thesis">
+      <div class="container">
+        <div class="section-tag">Why Space, Why Now</div>
+        <h2>Abundant launch flips the data center equation.</h2>
+        <p class="section-lead">
+          At legacy launch pricing ($2,700–$3,600/kg), lifting heavy solar arrays, shielding, and radiators destroys orbital unit economics. As heavy-lift reusable launch drives $/kg down by orders of magnitude, teams stop shrinking fragile chips and start launching commodity compute directly into uninterrupted sunlight.
+        </p>
+
+        <div class="compare-grid">
+          <div class="card">
+            <div class="card-kicker">Terrestrial Infrastructure</div>
+            <h3>Earth Data Centers</h3>
+            <ul class="spec-list">
+              <li><span class="spec-key">Power Access</span><span>Grid interconnection queues &amp; regional caps</span></li>
+              <li><span class="spec-key">Solar Availability</span><span>Night, weather, &amp; seasonal battery overhead</span></li>
+              <li><span class="spec-key">Heat Rejection</span><span>Evaporative water use &amp; chiller electricity</span></li>
+              <li><span class="spec-key">Expansion Speed</span><span>Land, substations, &amp; multi-year permitting</span></li>
+            </ul>
+          </div>
+
+          <div class="card highlight">
+            <div class="card-kicker">VecX Orbital Architecture</div>
+            <h3>Sun-Synchronous Orbit</h3>
+            <ul class="spec-list">
+              <li><span class="spec-key">Power Access</span><span>Direct high-intensity orbital solar arrays</span></li>
+              <li><span class="spec-key">Solar Availability</span><span>Dawn-dusk orbit minimizes eclipse batteries</span></li>
+              <li><span class="spec-key">Heat Rejection</span><span>Passive two-sided infrared radiators</span></li>
+              <li><span class="spec-key">Target Workloads</span><span>Batch AI inference, training, &amp; orbital triage</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="section-tag">Core Engineering Focus</div>
+        <h2>Built around the three physics bottlenecks.</h2>
+        <p class="section-lead">
+          VecX treats orbital data centers as coupled energy, thermal, and reliability systems—designing around the real hardware constraints that decide whether a node survives in LEO.
+        </p>
+
+        <div class="pillars-grid">
+          <div class="card pillar">
+            <div class="pillar-num">01 // THERMAL CEILING</div>
+            <h3>Memory-Bound Heat Rejection</h3>
+            <p>
+              In vacuum, radiation scales with T&#8308;. Modern server GPUs tolerate 100–105 °C junctions, yet DRAM refresh doubles at 85 °C and quadruples at 95 °C—making memory temperature and deployable panel mass (3.5–4.9 kg/m²) the real loop constraint.
+            </p>
+          </div>
+
+          <div class="card pillar">
+            <div class="pillar-num">02 // RADIATION RESILIENCE</div>
+            <h3>Commodity Silicon + Fault Control</h3>
+            <p>
+              Rather than paying legacy aerospace markups for decade-old rad-hard parts, VecX pairs practical shielding with hardware-level ECC/EDAC, watchdog scrubbing, and fault-tolerant memory controllers engineered to recover from LEO bit-flips (SEUs).
+            </p>
+          </div>
+
+          <div class="card pillar">
+            <div class="pillar-num">03 // MEMORY EFFICIENCY</div>
+            <h3>High-Density Compute Stack</h3>
+            <p>
+              Every watt saved in data movement shrinks both solar arrays and radiator wings. VecX builds directly on our prior memory-centric R&amp;D in KV-cache residency, low-precision kernels, and custom near-memory RTL control.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="physics">
+      <div class="container">
+        <div class="section-tag">Interactive First-Principles Model</div>
+        <h2>Size an orbital compute node.</h2>
+        <p class="section-lead">
+          Adjust node power, radiator operating temperature, and launch price to estimate double-sided radiator area, panel mass, and where launch pricing crosses published break-even thresholds.
+        </p>
+
+        <div class="calc-panel">
+          <div>
+            <div class="control-group">
+              <div class="control-top">
+                <label class="control-label" for="powerSlider">Compute Power Load</label>
+                <span class="control-readout" id="powerVal">100 kW</span>
+              </div>
+              <input id="powerSlider" type="range" min="10" max="1000" step="10" value="100" />
+              <div class="control-hint">Steady electrical dissipation rejected as infrared heat.</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-top">
+                <label class="control-label" for="tempSlider">Radiator Surface Temperature</label>
+                <span class="control-readout" id="tempVal">55 °C (328 K)</span>
+              </div>
+              <input id="tempSlider" type="range" min="20" max="95" step="5" value="55" />
+              <div class="control-hint">DRAM refresh rises steeply above 85 °C; 55–65 °C fits current GPUs.</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-top">
+                <label class="control-label" for="massSlider">Deployable Radiator Specific Mass</label>
+                <span class="control-readout" id="massVal">3.5 kg/m²</span>
+              </div>
+              <input id="massSlider" type="range" min="2.0" max="6.0" step="0.1" value="3.5" />
+              <div class="control-hint">Commercial deployables typically range 3.5–4.9 kg/m² (panel only).</div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-top">
+                <label class="control-label" for="launchSlider">Launch Cost to LEO</label>
+                <span class="control-readout" id="launchVal">$200 / kg</span>
+              </div>
+              <input id="launchSlider" type="range" min="30" max="3000" step="10" value="200" />
+              <div class="control-hint">Falcon 9 baseline ~$2,700–$3,600/kg; published break-even estimates span $50–$500/kg.</div>
+            </div>
+          </div>
+
+          <div class="outputs-grid">
+            <div class="metric-box">
+              <div class="metric-title">Net Two-Sided Flux</div>
+              <div class="metric-num" id="fluxOut">-- W/m²</div>
+              <div class="metric-sub">Anchored to 20–95 °C published curve</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-title">Radiator Panel Area</div>
+              <div class="metric-num" id="areaOut">-- m²</div>
+              <div class="metric-sub">Two-sided deployable footprint</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-title">Radiator Panel Mass</div>
+              <div class="metric-num" id="panelMassOut">-- kg</div>
+              <div class="metric-sub" id="kgPerKwOut">-- kg/kW (panels only)</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-title">Radiator Launch Cost</div>
+              <div class="metric-num" id="launchCostOut">$--</div>
+              <div class="metric-sub">Panel mass × LEO launch $/kg</div>
+            </div>
+
+            <div class="metric-box wide">
+              <div class="metric-title">Launch Cost Regime (vs. Published Estimates)</div>
+              <div class="metric-num" id="regimeTitle">Transition Zone</div>
+              <div class="metric-sub" id="regimeDesc">Near Google &amp; Futurum (~$200/kg) break-even estimates.</div>
+              <span class="regime-badge" id="regimeBadge">BREAK-EVEN BENCHMARK</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="footnote">
+          Model anchors net two-sided infrared rejection to published orbital radiator benchmarks (~633 W/m² at 20 °C to ~1,570 W/m² at 95 °C) scaled with T&#8308; after environmental loading; panel mass excludes manifolds, pumps, micrometeoroid margin, solar arrays, and compute payload.
+        </p>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="container">
+        <div class="section-tag">Execution Roadmap</div>
+        <h2>From silicon foundations to orbital nodes.</h2>
+        <div class="roadmap">
+          <div class="card">
+            <span class="phase-tag active">Foundation Complete</span>
+            <h3>Memory-Centric Compute R&amp;D</h3>
+            <p class="desc">
+              Verified software &amp; hardware groundwork formerly built under ACSS: KV-cache residency engine (MemCore), low-precision outlier-aware kernels, and pipelined memory controller RTL.
+            </p>
+          </div>
+          <div class="card">
+            <span class="phase-tag active">Active Now</span>
+            <h3>Fault-Tolerant Orbital Controller</h3>
+            <p class="desc">
+              Thermal-aware memory scheduling, LEO SEU fault-injection testbenches, and first-principles sizing for modular commodity-hardware compute slabs.
+            </p>
+          </div>
+          <div class="card">
+            <span class="phase-tag">Next Horizon</span>
+            <h3>Pathfinder &amp; Orbital Nodes</h3>
+            <p class="desc">
+              Flight-ready ground validation, rideshare compute-on-orbit pathfinders for satellite operators, and modular scale-out as heavy-lift launch costs decline.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" style="border-bottom:none;">
+      <div class="container">
+        <div class="contact-box">
+          <div>
+            <div class="section-tag" style="margin-bottom:6px;">Get In Touch</div>
+            <h2 style="margin-bottom:0;">Building the computing backbone of space.</h2>
+            <p>
+              We're connecting with smallsat operators, launch partners, thermal and radiation engineers, and deep-tech investors interested in orbital compute infrastructure.
+            </p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a class="btn-primary" href="https://www.linkedin.com/company/vecx-space/" target="_blank" rel="noopener noreferrer">Follow on LinkedIn</a>
+            <button type="button" class="btn-secondary" id="copyUrlBtn">Copy Page Link</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span>© 2026 VecX — Formerly Advanced Computing and Semiconductor System (ACSS)</span>
+        <span style="font-family:var(--mono);font-size:0.78rem;">ORBITAL COMPUTE INFRASTRUCTURE</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById("menuBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener("click", function () {
+          const isOpen = mobileMenu.classList.toggle("open");
+          menuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+        mobileMenu.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            mobileMenu.classList.remove("open");
+            menuBtn.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+
+      // First-principles two-sided net radiative heat rejection anchored to published range:
+      // 20 C (293.15 K) -> ~633 W/m^2, 95 C (368.15 K) -> ~1570 W/m^2
+      const T_LOW = 293.15;
+      const T_HIGH = 368.15;
+      const Q_LOW = 633;
+      const Q_HIGH = 1570;
+
+      const powerSlider = document.getElementById("powerSlider");
+      const tempSlider = document.getElementById("tempSlider");
+      const massSlider = document.getElementById("massSlider");
+      const launchSlider = document.getElementById("launchSlider");
+
+      const powerVal = document.getElementById("powerVal");
+      const tempVal = document.getElementById("tempVal");
+      const massVal = document.getElementById("massVal");
+      const launchVal = document.getElementById("launchVal");
+
+      const fluxOut = document.getElementById("fluxOut");
+      const areaOut = document.getElementById("areaOut");
+      const panelMassOut = document.getElementById("panelMassOut");
+      const kgPerKwOut = document.getElementById("kgPerKwOut");
+      const launchCostOut = document.getElementById("launchCostOut");
+      const regimeTitle = document.getElementById("regimeTitle");
+      const regimeDesc = document.getElementById("regimeDesc");
+      const regimeBadge = document.getElementById("regimeBadge");
+
+      function formatCurrency(num) {
+        if (!Number.isFinite(num)) return "$0";
+        if (num >= 1e6) return "$" + (num / 1e6).toFixed(2) + "M";
+        if (num >= 1e3) return "$" + Math.round(num).toLocaleString("en-US");
+        return "$" + Math.round(num);
+      }
+
+      function computeNetFlux(tempC) {
+        const tK = tempC + 273.15;
+        const frac = (Math.pow(tK, 4) - Math.pow(T_LOW, 4)) / (Math.pow(T_HIGH, 4) - Math.pow(T_LOW, 4));
+        return Q_LOW + frac * (Q_HIGH - Q_LOW);
+      }
+
+      function updateModel() {
+        const powerKw = Number(powerSlider.value);
+        const tempC = Number(tempSlider.value);
+        const specMass = Number(massSlider.value);
+        const launchCost = Number(launchSlider.value);
+
+        const tK = tempC + 273.15;
+        const netFlux = Math.max(1, computeNetFlux(tempC));
+        const areaM2 = (powerKw * 1000) / netFlux;
+        const panelMassKg = areaM2 * specMass;
+        const kgPerKw = panelMassKg / Math.max(1, powerKw);
+        const totalLaunchUsd = panelMassKg * launchCost;
+
+        powerVal.textContent = powerKw.toLocaleString("en-US") + " kW";
+        tempVal.textContent = tempC + " °C (" + Math.round(tK) + " K)";
+        massVal.textContent = specMass.toFixed(1) + " kg/m²";
+        launchVal.textContent = "$" + launchCost.toLocaleString("en-US") + " / kg";
+
+        fluxOut.textContent = Math.round(netFlux).toLocaleString("en-US") + " W/m²";
+        areaOut.textContent = areaM2.toFixed(1) + " m²";
+        panelMassOut.textContent = Math.round(panelMassKg).toLocaleString("en-US") + " kg";
+        kgPerKwOut.textContent = kgPerKw.toFixed(1) + " kg/kW (panels only)";
+        launchCostOut.textContent = formatCurrency(totalLaunchUsd);
+
+        if (launchCost <= 100) {
+          regimeTitle.textContent = "Abundant Access Regime";
+          regimeDesc.textContent = "Inside Bain ($50–$100/kg) and Starcloud long-term Starship cost targets.";
+          regimeBadge.textContent = "HIGHLY VIABLE";
+        } else if (launchCost <= 250) {
+          regimeTitle.textContent = "Crossover Zone";
+          regimeDesc.textContent = "Near Google & Futurum (~$200/kg) published orbital break-even estimates.";
+          regimeBadge.textContent = "BREAK-EVEN BENCHMARK";
+        } else if (launchCost <= 500) {
+          regimeTitle.textContent = "Early-Scale Threshold";
+          regimeDesc.textContent = "Below McKinsey (<$500/kg) and Starcloud threshold estimates.";
+          regimeBadge.textContent = "EMERGING VIABILITY";
+        } else {
+          regimeTitle.textContent = "Legacy Launch Regime";
+          regimeDesc.textContent = "Above published break-even estimates (closer to Falcon 9 ~$2,700–$3,600/kg).";
+          regimeBadge.textContent = "MASS-CONSTRAINED";
+        }
+      }
+
+      [powerSlider, tempSlider, massSlider, launchSlider].forEach(function (el) {
+        if (el) el.addEventListener("input", updateModel);
+      });
+      updateModel();
+
+      const copyUrlBtn = document.getElementById("copyUrlBtn");
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      if (copyUrlBtn) {
+        copyUrlBtn.addEventListener("click", function () {
+          const shareUrl = "https://www.linkedin.com/company/vecx-space/";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(function () {
+              showToast("VecX LinkedIn link copied");
+            }).catch(function () {
+              fallbackCopy(shareUrl);
+            });
+          } else {
+            fallbackCopy(shareUrl);
+          }
+        });
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("VecX LinkedIn link copied");
+        } catch (err) {
+          showToast("Link: " + text);
+        }
+        document.body.removeChild(ta);
+      }
+    })();
+  </script>
+</body>
+</html>
