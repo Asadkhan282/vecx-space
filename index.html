@@ -325,6 +325,15 @@
       margin-bottom: 36px;
     }
 
+    .inline-link {
+      color: var(--accent);
+      border-bottom: 1px solid rgba(96, 165, 250, 0.45);
+    }
+
+    .inline-link:hover {
+      border-bottom-color: var(--accent-blue);
+    }
+
     /* Comparison cards */
     .compare-grid {
       display: grid;
@@ -393,6 +402,35 @@
     .spec-key {
       color: var(--text);
       font-weight: 500;
+    }
+
+    .spec-val-mono {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    .sha-bar {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.85);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .sha-bar strong {
+      color: var(--text);
+      font-weight: 600;
     }
 
     /* Engineering pillars */
@@ -650,6 +688,15 @@
       .contact-box {
         padding: 26px 22px;
       }
+
+      .spec-list li {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .spec-val-mono {
+        text-align: left;
+      }
     }
   </style>
 </head>
@@ -670,6 +717,7 @@
           <a href="#thesis">Thesis</a>
           <a href="#architecture">Architecture</a>
           <a href="#physics">Physics Model</a>
+          <a href="#verification">Verification</a>
           <a href="#roadmap">Roadmap</a>
         </nav>
 
@@ -683,6 +731,7 @@
       <a href="#thesis">Thesis</a>
       <a href="#architecture">Architecture</a>
       <a href="#physics">Physics Model</a>
+      <a href="#verification">Verification</a>
       <a href="#roadmap">Roadmap</a>
       <a href="#contact">Connect</a>
     </div>
@@ -702,8 +751,8 @@
               VecX builds modular, commodity-hardware orbital data centers for sun-synchronous low Earth orbit—turning abundant launch capacity into 24/7 solar-powered compute with passive radiative cooling.
             </p>
             <div class="hero-actions">
-              <a href="#physics" class="btn-primary">Explore Physics Model</a>
-              <a href="#contact" class="btn-secondary">Collaborate With VecX</a>
+              <a href="#verification" class="btn-primary">View Verified Metrics</a>
+              <a href="#physics" class="btn-secondary">Explore Physics Model</a>
             </div>
             <div class="hero-stats">
               <div>
@@ -785,7 +834,7 @@
             </svg>
             <div class="visual-caption">
               <span>MODULAR SOLAR + RADIATOR + COMPUTE</span>
-              <span>NODE // REV 0.1</span>
+              <span>NODE // REV 1.1</span>
             </div>
           </div>
         </div>
@@ -949,6 +998,53 @@
       </div>
     </section>
 
+    <section id="verification">
+      <div class="container">
+        <div class="section-tag">Verified Digital &amp; FPGA Prototype</div>
+        <h2>Modeled, formally proven, and bitstream-ready.</h2>
+        <p class="section-lead">
+          Open engineering results from our 10 kW node model and signed-off SystemVerilog resilience suite in
+          <a class="inline-link" href="https://github.com/Asadkhan282/vecx-orbital-node" target="_blank" rel="noopener noreferrer">vecx-orbital-node (commit 8e8e083)</a>.
+          Status: verified digital &amp; FPGA-ready prototype (pre-benchtop hardware).
+        </p>
+
+        <div class="compare-grid">
+          <div class="card">
+            <div class="card-kicker">Systems &amp; Economics · vecx-node-sim v1.0</div>
+            <h3>10 kW Dawn-Dusk SSO Node</h3>
+            <ul class="spec-list">
+              <li><span class="spec-key">Dry Mass / Effective Power</span><span class="spec-val-mono">217.1 kg · 9,506 W eff</span></li>
+              <li><span class="spec-key">Thermal Baseline (1.0&times; DRAM)</span><span class="spec-val-mono">69 °C rad · 84 °C DRAM · 8.54 m²</span></li>
+              <li><span class="spec-key">Mass / eff-kW</span><span class="spec-val-mono">22.84 kg/eff-kW (41.3 kg loop)</span></li>
+              <li><span class="spec-key">Launch Break-Even (5-yr TCO)</span><span class="spec-val-mono">$42 / $335 / $697 per kg</span></li>
+              <li><span class="spec-key">Starship (100 t / 800 m³)</span><span class="spec-val-mono">460 nodes · 4.37 eff-MW</span></li>
+              <li><span class="spec-key">5-yr Drag Propellant (550 / 650 km)</span><span class="spec-val-mono">3.97 kg / 0.85 kg</span></li>
+              <li><span class="spec-key">Resilience Tax (1/wk · 1/day · 1/hr)</span><span class="spec-val-mono">1.44% · 2.52% · 10.21%</span></li>
+            </ul>
+          </div>
+
+          <div class="card highlight">
+            <div class="card-kicker">Hardware Verification · vecx-rtl v1.1</div>
+            <h3>UPduino v3.1 (iCE40UP5K-SG48)</h3>
+            <ul class="spec-list">
+              <li><span class="spec-key">Self-Checking Testbenches</span><span class="spec-val-mono">6 / 6 PASS + 16-word SRAM</span></li>
+              <li><span class="spec-key">Formal SAT Equivalence</span><span class="spec-val-mono">SUCCESS (236,595 vars)</span></li>
+              <li><span class="spec-key">SAT Clauses (Cycles 2–16)</span><span class="spec-val-mono">639,172 clauses · 0 fails</span></li>
+              <li><span class="spec-key">Pin-Locked I/O (upduino_v31.pcf)</span><span class="spec-val-mono">38 / 96 SB_IO (39%) · −77.5%</span></li>
+              <li><span class="spec-key">Device Utilization</span><span class="spec-val-mono">489 LCs (9%) · 7/8 SB_GB · 0 BRAM</span></li>
+              <li><span class="spec-key">Post-Route Clock Fmax</span><span class="spec-val-mono">27.82 MHz (2.3&times; at 12 MHz)</span></li>
+              <li><span class="spec-key">Cross-Domain Timing</span><span class="spec-val-mono">13.25 ns clk&rarr;out · 0 warn/err</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="sha-bar">
+          <span><strong>BITSTREAM:</strong> vecx_node_up5k_pcf.bin &middot; &lt;async&gt;&rarr;&lt;async&gt; feedthrough eliminated</span>
+          <span><strong>SHA-256:</strong> 2c63549ffc4f840c964ee941ccf17cd2912bb61161dc87f8cf4ee8e4b57d4ccd</span>
+        </div>
+      </div>
+    </section>
+
     <section id="roadmap">
       <div class="container">
         <div class="section-tag">Execution Roadmap</div>
@@ -962,17 +1058,17 @@
             </p>
           </div>
           <div class="card">
-            <span class="phase-tag active">Active Now</span>
+            <span class="phase-tag active">Signed Off · v1.1</span>
             <h3>Fault-Tolerant Orbital Controller</h3>
             <p class="desc">
-              Thermal-aware memory scheduling, LEO SEU fault-injection testbenches, and first-principles sizing for modular commodity-hardware compute slabs.
+              Completed 5-module resilience suite (SECDED ECC, SRAM-safe scrubber, SEL watchdog, JEDEC thermal throttle) verified by 6/6 sims, formal SAT proof, and pin-locked UPduino v3.1 bitstream (8e8e083).
             </p>
           </div>
           <div class="card">
             <span class="phase-tag">Next Horizon</span>
-            <h3>Pathfinder &amp; Orbital Nodes</h3>
+            <h3>Benchtop Demo &amp; Pathfinder</h3>
             <p class="desc">
-              Flight-ready ground validation, rideshare compute-on-orbit pathfinders for satellite operators, and modular scale-out as heavy-lift launch costs decline.
+              Flash bitstream onto physical UPduino v3.1 hardware for live fault-injection demos, validate a benchtop commodity compute rig, and progress toward LEO rideshare pathfinders.
             </p>
           </div>
         </div>
@@ -991,6 +1087,7 @@
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <a class="btn-primary" href="https://www.linkedin.com/company/vecx-space/" target="_blank" rel="noopener noreferrer">Follow on LinkedIn</a>
+            <a class="btn-secondary" href="https://github.com/Asadkhan282/vecx-orbital-node" target="_blank" rel="noopener noreferrer">View GitHub Repo</a>
             <button type="button" class="btn-secondary" id="copyUrlBtn">Copy Page Link</button>
           </div>
         </div>
